@@ -129,7 +129,7 @@ html[data-pinema-hide-share] [data-test-id="share-icon-button"] { display: none 
   pointer-events: none;
   transition: opacity 0.12s, background 0.12s;
 }
-[data-test-id="pinWrapper"]:hover > .pinema-thumb-btn {
+[data-pinema-pin]:hover > .pinema-thumb-btn {
   opacity: 1;
   pointer-events: auto;
 }

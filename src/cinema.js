@@ -180,6 +180,7 @@
     return (
       media.querySelector(`[aria-label="${label}"]`) ||
       media.querySelectorAll('[data-test-id="pointer-events-wrapper"] [aria-label]')[index] ||
+      media.querySelectorAll('[role="button"][aria-label], button[aria-label]')[index] ||
       null
     );
   }

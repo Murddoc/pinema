@@ -8,7 +8,11 @@
   const { t } = Pinema;
 
   const THUMB_BTN = 'pinema-thumb-btn';
-  const WRAPPER_SEL = '[data-test-id="pinWrapper"]';
+  // Pinterest a remplacé la plupart de ses data-test-id par des codes hachés
+  // (pinWrapper a disparu fin 2026) : on part de la carte du pin
+  // (data-test-pin-id, stable) et on prend le bloc image autour du lien /pin/.
+  const CARD_SEL = '[data-test-pin-id], [data-test-id="pinWrapper"]';
+  const A_WRAPPER = 'data-pinema-pin'; // bloc image d'une miniature (lu par content.css)
   const A_SHIFT = 'data-pinema-shift';
   const BTN_SIZE = 36;
   const BTN_GAP = 8;
@@ -31,6 +35,24 @@
   }
 
   const imgOf = (wrapper) => wrapper.querySelector('img');
+
+  // Bloc image d'une carte de la grille (parent du lien vers le pin), ou null
+  function wrapperOf(card) {
+    if (!card) return null;
+    const marked = card.matches(`[${A_WRAPPER}]`) ? card : card.querySelector(`[${A_WRAPPER}]`);
+    if (marked) return marked;
+    if (card.matches('[data-test-id="pinWrapper"]')) return card;
+    for (const link of card.querySelectorAll('a[href*="/pin/"]')) {
+      if (!link.querySelector('img')) continue;
+      const wrapper = link.parentElement;
+      if (getComputedStyle(wrapper).position === 'static') wrapper.style.position = 'relative';
+      wrapper.setAttribute(A_WRAPPER, '');
+      return wrapper;
+    }
+    return null;
+  }
+
+  const allWrappers = () => [...document.querySelectorAll(CARD_SEL)].map(wrapperOf).filter((w) => w && imgOf(w));
 
   // --- Bouton sur les miniatures ---------------------------------------------
 
@@ -68,8 +90,8 @@
     'mouseover',
     (e) => {
       if (!Pinema.settings.thumbExpand) return;
-      const wrapper = e.target.closest?.(WRAPPER_SEL);
-      if (!wrapper || !imgOf(wrapper)) return;
+      const wrapper = wrapperOf(e.target.closest?.(CARD_SEL));
+      if (!wrapper || !wrapper.contains(e.target) || !imgOf(wrapper)) return;
       const btn = wrapper.querySelector(`:scope > .${THUMB_BTN}`) || addThumbButton(wrapper);
       requestAnimationFrame(() => shiftPinterestButtons(wrapper, btn));
     },
@@ -100,7 +122,7 @@
   // Pin suivant / précédent dans l'ordre de la grille de Pinterest
   function step(dir) {
     if (!lightbox) return;
-    const list = [...document.querySelectorAll(WRAPPER_SEL)].filter(imgOf);
+    const list = allWrappers();
     let i = list.indexOf(lightbox.wrapper);
     if (i < 0) {
       // Miniature recréée par Pinterest : on la retrouve par son image
