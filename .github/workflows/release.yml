@@ -63,11 +63,9 @@ jobs:
       - name: Connexion Google (compte de service)
         if: steps.cws.outputs.ok == 'true'
         id: auth
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
-          token_format: access_token
-          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+        env:
+          KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_KEY }}
+        run: node scripts/google-token.mjs
 
       - name: Envoi et soumission au Chrome Web Store
         if: steps.cws.outputs.ok == 'true'
