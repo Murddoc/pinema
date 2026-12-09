@@ -46,7 +46,8 @@ jobs:
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" "dist/pinema-${VERSION}.zip" --title "Pinema ${VERSION}" --generate-notes
+        # Déjà créée si on relance le workflow après un échec plus loin
+        run: gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" "dist/pinema-${VERSION}.zip" --title "Pinema ${VERSION}" --generate-notes
 
       - name: Web Store configuré ?
         id: cws
