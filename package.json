@@ -1,6 +1,6 @@
 {
   "name": "pinema",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Outils de développement de l'extension Pinema (non inclus dans l'extension publiée).",
   "scripts": {
